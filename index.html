@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paraulògic · Amic invisible</title>
+<style>
+:root{--blue:#79bdc9;--red:#df5652;--ink:#17232a;--muted:#6b7479;--paper:#f7fafb}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:white;padding:22px 16px 16px;text-align:center;border-bottom:1px solid #e6ecee}
+.logo{font-size:clamp(28px,7vw,46px);font-weight:950;letter-spacing:-2px}.logo span{color:var(--blue)}
+header p{margin:6px 0 0;color:var(--muted);font-size:14px}
+main{max-width:620px;margin:0 auto;padding:18px 16px 40px}
+.intro{margin-bottom:14px;text-align:center;background:#fff9ed;border-color:#f0dfbd}.intro-message{font-size:clamp(18px,4.5vw,23px);line-height:1.45;font-weight:800;margin:2px 0}.levels{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:20px}
+.level{border:1px solid #dce5e8;border-radius:13px;background:white;padding:10px 4px;font-weight:750;color:var(--ink)}
+.level.active{background:var(--ink);color:white;border-color:var(--ink)}.level:disabled{opacity:.42}
+.panel{background:white;border:1px solid #e3eaec;border-radius:20px;padding:20px 16px;box-shadow:0 8px 26px #20343b0b}
+.kicker{text-transform:uppercase;letter-spacing:1.5px;font-size:11px;color:var(--muted);font-weight:800;text-align:center}
+h1{text-align:center;font-size:25px;margin:5px 0 4px} .subtitle{text-align:center;color:var(--muted);margin:0 0 16px;font-size:14px}
+.honey{width:min(330px,90vw);height:300px;margin:10px auto 16px;position:relative}
+.tile{position:absolute;width:100px;height:88px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--blue);display:grid;place-items:center;font-size:35px;font-weight:850}
+.tile.center{background:var(--red);color:white;left:115px;top:106px}
+.tile.t1{left:65px;top:20px}.tile.t2{left:165px;top:20px}.tile.t3{left:215px;top:106px}.tile.t4{left:165px;top:192px}.tile.t5{left:65px;top:192px}.tile.t6{left:15px;top:106px}
+.entry{display:flex;gap:8px;margin:12px auto;max-width:420px}
+input{min-width:0;flex:1;border:1.5px solid #d7e0e3;border-radius:13px;padding:14px;font-size:18px;text-transform:uppercase;outline:none}
+input:focus{border-color:var(--blue)}button{border:0;border-radius:13px;padding:13px 17px;font-weight:800;font-size:15px;background:var(--ink);color:white}
+.message{text-align:center;min-height:24px;color:var(--muted);font-size:14px}
+.progress{display:flex;justify-content:space-between;align-items:center;margin:15px 0 8px;font-size:14px;font-weight:750}
+.track{height:9px;background:#edf1f2;border-radius:99px;overflow:hidden}.fill{height:100%;background:var(--blue);width:0;transition:width .2s}
+.found{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:14px;min-height:34px}
+.word{background:#e8f4f6;border-radius:999px;padding:7px 11px;font-weight:750;font-size:13px}
+.complete{text-align:center;padding:12px 0 0;font-weight:800;color:#277a59}
+footer{text-align:center;color:var(--muted);font-size:12px;margin:18px 0}
+.secondary{background:#edf2f3;color:var(--ink);margin-top:12px}
+@media(max-width:370px){.tile{width:88px;height:78px;font-size:31px}.honey{height:270px}.tile.center{left:101px;top:96px}.tile.t1{left:57px;top:18px}.tile.t2{left:145px;top:18px}.tile.t3{left:189px;top:96px}.tile.t4{left:145px;top:174px}.tile.t5{left:57px;top:174px}.tile.t6{left:13px;top:96px}}
+</style>
+</head>
+<body>
+<header><div class="logo">PARAU<span>LÒGIC</span></div><p>Especial amic invisible · Repte familiar</p></header>
+<main>
+ <section class="panel intro">
+  <p class="intro-message">Hola, a veure si endevineu a través d'aquest joc que tant us agrada per qui és aquest regal?? I sobretot... QUI SOOOC??</p>
+ </section>
+ <nav class="levels" id="levels"></nav>
+ <section class="panel">
+  <div class="kicker" id="kicker">Nivell 1</div>
+  <h1 id="title">Primeres paraules</h1>
+  <p class="subtitle" id="subtitle">Troba les 5 paraules amagades</p>
+  <div class="honey" id="honey"></div>
+  <div class="entry"><input id="guess" autocomplete="off" autocapitalize="characters" placeholder="Escriu una paraula"><button id="submit">Envia</button></div>
+  <div class="message" id="message" aria-live="polite">La lletra del mig és obligatòria.</div>
+  <div class="progress"><span>Progrés</span><span id="count">0 / 5</span></div>
+  <div class="track"><div class="fill" id="fill"></div></div>
+  <div class="found" id="found"></div>
+  <div class="complete" id="complete"></div>
+  <div style="text-align:center"><button class="secondary" id="reset">Reinicia el meu progrés</button></div>
+ </section>
+ <footer>El progrés es desa en aquest dispositiu i navegador.</footer>
+</main>
+<script>
+const levels=[
+ {title:"Primeres paraules",subtitle:"Troba les 5 paraules amagades",center:"A",outer:["C","S","T","O","R","E"],words:["CASA","COSA","CARA","CARTA","COSTA"]},
+ {title:"Escalfant motors",subtitle:"Troba les 6 paraules amagades",center:"E",outer:["S","T","R","A","N","O"],words:["SER","SET","TRES","TREN","TERRA","RESTA"]},
+ {title:"El repte de la Raquel",subtitle:"Descobreix el nom secret",center:"A",outer:["R","Q","U","L","E","A"],words:["RAQUEL"]},
+ {title:"Repte final",subtitle:"Troba les 7 paraules amagades",center:"O",outer:["C","A","S","T","R","E"],words:["COSA","COSTA","COR","COS","TROS","ROCA","ROSA"]}
+];
+const key="paraulogic-familia-v1";
+let saved={unlocked:1,found:[[],[],[],[]]};
+try{const old=JSON.parse(localStorage.getItem(key));if(old&&Array.isArray(old.found))saved={...saved,...old};}catch(e){}
+let current=0;
+const $=id=>document.getElementById(id);
+function persist(){localStorage.setItem(key,JSON.stringify(saved))}
+function render(){
+ const nav=$("levels");nav.innerHTML="";
+ levels.forEach((l,i)=>{const b=document.createElement("button");b.className="level"+(i===current?" active":"");b.textContent="Nivell "+(i+1);b.disabled=i+1>saved.unlocked;b.onclick=()=>{current=i;render()};nav.appendChild(b)});
+ const l=levels[current],found=saved.found[current]||[];
+ $("kicker").textContent="Nivell "+(current+1);$("title").textContent=l.title;$("subtitle").textContent=l.subtitle;
+ $("honey").innerHTML="";
+ const positions=["t1","t2","t3","t4","t5","t6"];
+ l.outer.forEach((letter,i)=>{const d=document.createElement("div");d.className="tile "+positions[i];d.textContent=letter;$("honey").appendChild(d)});
+ const c=document.createElement("div");c.className="tile center";c.textContent=l.center;$("honey").appendChild(c);
+ $("count").textContent=found.length+" / "+l.words.length;$("fill").style.width=(found.length/l.words.length*100)+"%";
+ $("found").innerHTML="";found.forEach(w=>{const s=document.createElement("span");s.className="word";s.textContent=w;$("found").appendChild(s)});
+ $("complete").textContent=found.length===l.words.length?(current===2?"🎁 Has descobert RAQUEL!":"🎉 Nivell complet!"): "";
+ $("message").textContent="La lletra del mig és obligatòria.";$("guess").value="";$("guess").disabled=found.length===l.words.length;$("submit").disabled=found.length===l.words.length;
+}
+function submit(){
+ const l=levels[current],word=$("guess").value.trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase();
+ if(!word){$("message").textContent="Escriu una paraula primer.";return}
+ if(!word.includes(l.center)){$("message").textContent="La paraula ha de contenir la lletra central.";return}
+ if(![...word].every(ch=>[l.center,...l.outer].includes(ch))){$("message").textContent="Aquesta paraula conté una lletra que no és al tauler.";return}
+ if(!l.words.includes(word)){$("message").textContent="Aquesta paraula no forma part de les paraules d'aquest repte.";return}
+ if(saved.found[current].includes(word)){$("message").textContent="Aquesta ja l'havies trobat!";return}
+ saved.found[current].push(word);$("message").textContent="Molt bé! Paraula trobada.";if(saved.found[current].length===l.words.length)saved.unlocked=Math.max(saved.unlocked,Math.min(4,current+2));
+ persist();render();
+}
+$("submit").addEventListener("click",submit);$("guess").addEventListener("keydown",e=>{if(e.key==="Enter")submit()});
+$("reset").addEventListener("click",()=>{if(confirm("Vols esborrar tot el teu progrés en aquest dispositiu?")){saved={unlocked:1,found:[[],[],[],[]]};current=0;persist();render()}});
+render();
+</script>
+</body></html>
